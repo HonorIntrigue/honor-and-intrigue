@@ -43,10 +43,10 @@ export default class HonorIntrigueItemSheet extends DocumentSheetMixin(foundry.a
     if (!effectId) return;
 
     const effect = this.item.effects.get(effectId);
-    const changes = effect.changes || [];
+    const { changes } = effect.system.toObject();
     changes.push({});
 
-    await effect.update({ changes });
+    await effect.update({ 'system.changes': changes });
   }
 
   /**
@@ -75,12 +75,12 @@ export default class HonorIntrigueItemSheet extends DocumentSheetMixin(foundry.a
     if (!effectId) return;
 
     const effect = this.item.effects.get(effectId);
-    const changes = effect.changes;
+    const { changes } = effect.system.toObject();
     const { index } = target.closest('li').dataset || 0;
 
     if (changes.length > index) {
       changes.splice(index, 1);
-      await effect.update({ changes });
+      await effect.update({ 'system.changes': changes });
     }
   }
 
@@ -135,12 +135,14 @@ export default class HonorIntrigueItemSheet extends DocumentSheetMixin(foundry.a
     context = await super._preparePartContext(partId, context, options);
 
     switch (partId) {
-      case 'rules':
-        context.modes = Object.entries(CONST.ACTIVE_EFFECT_MODES).map(([k, v]) => ({
-          [v]: game.i18n.localize(`EFFECT.MODE_${k}`),
-        }));
-        context.priorities = foundry.applications.sheets.ActiveEffectConfig.DEFAULT_PRIORITIES;
+      case 'rules': {
+        const changeTypes = Object.entries(foundry.documents.ActiveEffect.CHANGE_TYPES);
+        context.changeTypes = Object.fromEntries(
+          changeTypes.map(([type, cfg]) => [type, game.i18n.localize(cfg.label)]),
+        );
+        context.priorities = Object.fromEntries(changeTypes.map(([type, cfg]) => [type, cfg.defaultPriority]));
         break;
+      }
     }
 
     return context;
@@ -172,14 +174,14 @@ export default class HonorIntrigueItemSheet extends DocumentSheetMixin(foundry.a
     if (!effectId || index === -1) return;
 
     const effect = this.item.effects.get(effectId);
-    const changes = effect.changes;
+    const { changes } = effect.system.toObject();
     const {
       dataset: { name },
       value,
     } = event.target;
 
     changes[index][name] = value;
-    await effect.update({ changes });
+    await effect.update({ 'system.changes': changes });
     this.render({ parts: ['rules'] });
   }
 

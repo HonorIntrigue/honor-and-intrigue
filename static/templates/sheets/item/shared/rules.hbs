@@ -21,10 +21,10 @@
           </div>
 
           <header>
-            <div class='key'>{{localize 'EFFECT.ChangeKey'}}</div>
-            <div class='mode'>{{localize 'EFFECT.ChangeMode'}}</div>
-            <div class='value'>{{localize 'EFFECT.ChangeValue'}}</div>
-            <div class='priority'>{{localize 'EFFECT.ChangePriority'}}</div>
+            <div class='key'>{{localize 'EFFECT.FIELDS.changes.element.key.label'}}</div>
+            <div class='type'>{{localize 'EFFECT.FIELDS.changes.element.type.label'}}</div>
+            <div class='value'>{{localize 'EFFECT.FIELDS.changes.element.value.label'}}</div>
+            <div class='priority'>{{localize 'EFFECT.FIELDS.changes.element.priority.label'}}</div>
             <div class='controls'>
               <button type='button'
                       class='inline-control icon fa-regular fa-square-plus'
@@ -32,34 +32,32 @@
             </div>
           </header>
           <ol data-changes>
-            {{#each effect.changes as |change i|}}
-              {{#with ../schema.fields.changes.element.fields as |changeFields|}}
-                <li data-index='{{i}}'>
-                  <div class='key'>
-                    <input type='text' data-name='key' value='{{change.key}}' />
-                  </div>
-                  <div class='mode'>
-                    <select data-name='mode'>
-                      {{selectOptions @root.modes selected=change.mode}}
-                    </select>
-                  </div>
-                  <div class='value'>
-                    <input type='text' data-name='value' value='{{change.value}}' />
-                  </div>
-                  <div class='priority'>
-                    <input type='number'
-                           data-name='priority'
-                           min='0'
-                           placeholder='{{lookup @root.priorities change.mode}}'
-                           value='{{change.priority}}' />
-                  </div>
-                  <div class='controls'>
-                    <button type='button'
-                            class='inline-control icon fa-solid fa-trash'
-                            data-action='deleteChange'></button>
-                  </div>
-                </li>
-              {{/with}}
+            {{#each effect.system.changes as |change i|}}
+              <li data-index='{{i}}'>
+                <div class='key'>
+                  <input type='text' data-name='key' value='{{change.key}}' />
+                </div>
+                <div class='type'>
+                  <select data-name='type'>
+                    {{selectOptions @root.changeTypes selected=change.type}}
+                  </select>
+                </div>
+                <div class='value'>
+                  <input type='text' data-name='value' value='{{change.value}}' />
+                </div>
+                <div class='priority'>
+                  <input type='number'
+                         data-name='priority'
+                         min='0'
+                         placeholder='{{lookup @root.priorities change.type}}'
+                         value='{{change.priority}}' />
+                </div>
+                <div class='controls'>
+                  <button type='button'
+                          class='inline-control icon fa-solid fa-trash'
+                          data-action='deleteChange'></button>
+                </div>
+              </li>
             {{/each}}
           </ol>
         </div>
