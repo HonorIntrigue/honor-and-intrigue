@@ -52,10 +52,13 @@ Hooks.once('init', () => {
   CONFIG.ui.actors = applications.sidebar.HonorIntrigueActorDirectory;
 
   const effectsToKeep = ['dead', 'prone'];
-  CONFIG.statusEffects = [
-    ...CONFIG.statusEffects.filter((se) => effectsToKeep.includes(se.id)),
-    ...HONOR_INTRIGUE.statusEffects,
-  ].sort((a, b) => a.id.localeCompare(b.id));
+  for (const id of Object.keys(CONFIG.statusEffects)) {
+    if (!effectsToKeep.includes(id)) delete CONFIG.statusEffects[id];
+  }
+  for (const effect of HONOR_INTRIGUE.statusEffects) {
+    CONFIG.statusEffects[effect.id] = effect;
+  }
+  CONFIG.statusEffects.dead.order = -1;
 
   const { Actors, Items } = foundry.documents.collections;
 

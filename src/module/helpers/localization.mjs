@@ -59,14 +59,6 @@ export function performPreLocalization(config) {
     _localizeObject(target, settings.keys);
     if (settings.sort) foundry.utils.setProperty(config, keyPath, sortObjectEntries(target, settings.keys[0]));
   }
-
-  // Localize & sort status effects
-  CONFIG.statusEffects.forEach((s) => {
-    s.name = game.i18n.localize(s.name);
-  });
-  CONFIG.statusEffects.sort((lhs, rhs) =>
-    lhs.id === 'dead' ? -1 : rhs.id === 'dead' ? 1 : lhs.name.localeCompare(rhs.name, game.i18n.lang),
-  );
 }
 
 /* -------------------------------------------------- */
