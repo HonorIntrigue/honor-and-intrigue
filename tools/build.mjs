@@ -27,7 +27,7 @@ for (const [src, dest] of copies) {
 fs.mkdirSync('public/css', { recursive: true });
 
 // Run code, css, and packs builds in parallel
-execSync('npx concurrently "pnpm build:code" "pnpm build:css" "pnpm build:packs"', {
+execSync('pnpm exec concurrently "pnpm build:code" "pnpm build:css" "pnpm build:packs"', {
   stdio: 'inherit',
   shell: true,
 });
