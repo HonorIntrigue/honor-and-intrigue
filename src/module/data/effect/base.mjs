@@ -1,6 +1,6 @@
-import HonorIntrigueSystemModel from '../system-model.mjs';
+import { HonorIntrigueSystemMixin } from '../system-model.mjs';
 
-export default class BaseEffectModel extends HonorIntrigueSystemModel {
+export default class BaseEffectModel extends HonorIntrigueSystemMixin(foundry.data.ActiveEffectTypeDataModel) {
   /** @inheritDoc */
   static get metadata() {
     return { type: 'base' };
@@ -8,7 +8,7 @@ export default class BaseEffectModel extends HonorIntrigueSystemModel {
 
   /** @inheritDoc */
   static defineSchema() {
-    return {};
+    return { ...super.defineSchema() };
   }
 
   /**
