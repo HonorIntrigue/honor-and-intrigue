@@ -7,6 +7,7 @@
         background: light-dark(var(--color-navy), var(--color-gold-dull));
         border: none;
         color: light-dark(var(--color-gold-dull), var(--color-navy));
+        font-size: var(--font-size-18);
         font-weight: bold;
         margin: 0;
         padding: 0.1em 0.25em;

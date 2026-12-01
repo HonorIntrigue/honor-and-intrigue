@@ -48,7 +48,7 @@
     <div class='background-field-group'>
       <p class='background-field-group-title'>{{localize 'HONOR_INTRIGUE.Actor.Sheet.Labels.Background.Notes'}}</p>
       {{#if isEditable}}
-        {{formField notes.field value=notes.value enriched=notes.enriched toggled=true}}
+        {{formInput notes.field value=notes.value enriched=notes.enriched toggled=true}}
       {{else}}
         <div class='background-field-group-enriched'>
           {{{notes.enriched}}}
