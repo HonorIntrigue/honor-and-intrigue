@@ -22,7 +22,6 @@ export default class HonorIntrigueActorSheet extends ItemCRUDMixin(
       width: 900,
     },
   };
-
   /**
    * @type {HandlebarsApplication.PARTS}
    * Parts can also define a `restrict` function to filter from the view based on user permissions.
@@ -38,7 +37,6 @@ export default class HonorIntrigueActorSheet extends ItemCRUDMixin(
     maneuvers: { template: systemPath('templates/sheets/actor/shared/maneuvers.hbs'), scrollable: [''] },
     inventory: { template: systemPath('templates/sheets/actor/shared/inventory.hbs'), scrollable: [''] },
   };
-
   /**
    * @type {ApplicationV2.TABS}
    * Tabs can also define a `restrict` function to filter from the view based on user permissions.
@@ -54,36 +52,6 @@ export default class HonorIntrigueActorSheet extends ItemCRUDMixin(
       ],
     },
   };
-
-  /**
-   * Permission test for restricting view components.
-   * @returns {Boolean} `true` if the current user has at least `LIMITED` ownership.
-   */
-  static restrictToLimited() {
-    return !this.document.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.LIMITED);
-  }
-
-  /**
-   * Permission test for restricting view components.
-   * @returns {Boolean} `true` if the current user has at least `OBSERVER` ownership.
-   */
-  static restrictToObserver() {
-    return !this.document.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER);
-  }
-
-  /**
-   * Permission test for restricting view components.
-   * @returns {Boolean} `true` if the current user is the document owner.
-   */
-  static restrictToOwner() {
-    return !this.document.isOwner;
-  }
-
-  /**
-   * A set of expanded items.
-   * @type {Set<String>}
-   */
-  #expanded = new Set();
 
   /**
    * Updates the load counter of a weapon.
@@ -194,6 +162,36 @@ export default class HonorIntrigueActorSheet extends ItemCRUDMixin(
   }
 
   /**
+   * Permission test for restricting view components.
+   * @returns {Boolean} `true` if the current user has at least `LIMITED` ownership.
+   */
+  static restrictToLimited() {
+    return !this.document.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.LIMITED);
+  }
+
+  /**
+   * Permission test for restricting view components.
+   * @returns {Boolean} `true` if the current user has at least `OBSERVER` ownership.
+   */
+  static restrictToObserver() {
+    return !this.document.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER);
+  }
+
+  /**
+   * Permission test for restricting view components.
+   * @returns {Boolean} `true` if the current user is the document owner.
+   */
+  static restrictToOwner() {
+    return !this.document.isOwner;
+  }
+
+  /**
+   * A set of expanded items.
+   * @type {Set<String>}
+   */
+  #expanded = new Set();
+
+  /**
    * Parses an action for its roll options and kicks off the roll.
    */
   async #rollAction(action, options = {}) {
@@ -208,39 +206,6 @@ export default class HonorIntrigueActorSheet extends ItemCRUDMixin(
    */
   async #rollManeuver(maneuver, options = {}) {
     return this.actor.system.rollManeuver(maneuver, options);
-  }
-
-  /**
-   * Adjusts the height of a prose-mirror element.
-   * @param {EditorView} proseEditor
-   * @param {MouseEvent|PointerEvent} event
-   */
-  async adjustProseHeight(proseEditor, event) {
-    const change = event.type === 'click' ? 1 : -1;
-    const el = proseEditor.view.dom.closest('prose-mirror');
-    const currValue = getComputedStyle(el).getPropertyValue('--min-height').replace('px', '');
-
-    if (currValue) {
-      const scale = event.shiftKey ? 40 : 20;
-      const newValue = `${parseInt(currValue, 10) + change * scale}px`;
-      el.style.setProperty('--min-height', newValue);
-
-      if (el.name && this.document.system.elementOverrides) {
-        const fieldName = el.name.replaceAll('.', '_');
-        await this.document.update(
-          {
-            'system.elementOverrides': {
-              ...this.document.system.elementOverrides,
-              [fieldName]: {
-                ...this.document.system.elementOverrides[fieldName],
-                '--min-height': newValue,
-              },
-            },
-          },
-          { render: false },
-        );
-      }
-    }
   }
 
   /** @inheritDoc */
@@ -582,5 +547,38 @@ export default class HonorIntrigueActorSheet extends ItemCRUDMixin(
    */
   _sortItemByName(a, b) {
     return a.item.name.localeCompare(b.item.name, game.i18n.lang);
+  }
+
+  /**
+   * Adjusts the height of a prose-mirror element.
+   * @param {EditorView} proseEditor
+   * @param {MouseEvent|PointerEvent} event
+   */
+  async adjustProseHeight(proseEditor, event) {
+    const change = event.type === 'click' ? 1 : -1;
+    const el = proseEditor.view.dom.closest('prose-mirror');
+    const currValue = getComputedStyle(el).getPropertyValue('--min-height').replace('px', '');
+
+    if (currValue) {
+      const scale = event.shiftKey ? 40 : 20;
+      const newValue = `${parseInt(currValue, 10) + change * scale}px`;
+      el.style.setProperty('--min-height', newValue);
+
+      if (el.name && this.document.system.elementOverrides) {
+        const fieldName = el.name.replaceAll('.', '_');
+        await this.document.update(
+          {
+            'system.elementOverrides': {
+              ...this.document.system.elementOverrides,
+              [fieldName]: {
+                ...this.document.system.elementOverrides[fieldName],
+                '--min-height': newValue,
+              },
+            },
+          },
+          { render: false },
+        );
+      }
+    }
   }
 }

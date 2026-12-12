@@ -71,6 +71,13 @@ export default class HonorIntrigueActor extends foundry.documents.Actor {
   }
 
   /** @inheritDoc */
+  _onEmbeddedDocumentChange() {
+    super._onEmbeddedDocumentChange();
+
+    this.system.party?.parent.sheet?.render();
+  }
+
+  /** @inheritDoc */
   _onUpdateDescendantDocuments(parent, collection, documents, changes, options, userId) {
     super._onUpdateDescendantDocuments(parent, collection, documents, changes, options, userId);
     this.#saveCappedResources(userId);
@@ -118,12 +125,5 @@ export default class HonorIntrigueActor extends foundry.documents.Actor {
     }
 
     super.toggleStatusEffect(statusId, { active, overlay });
-  }
-
-  /** @inheritDoc */
-  _onEmbeddedDocumentChange() {
-    super._onEmbeddedDocumentChange();
-
-    this.system.party?.parent.sheet?.render();
   }
 }

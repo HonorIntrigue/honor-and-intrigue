@@ -113,6 +113,97 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
     return value;
   }
 
+  /** @inheritDoc */
+  _onDelete(options, userId) {
+    super._onDelete(options, userId);
+
+    if (this.party) {
+      if (game.user === this.party.parent.legalUpdater) {
+        this.party.removeMembers(this.parent);
+      }
+    }
+  }
+
+  /** @inheritDoc */
+  _onUpdate(changed, options, userId) {
+    super._onUpdate(changed, options, userId);
+
+    if (userId === game.user.id && hasProperty(changed, 'system.lifeblood.value')) {
+      if (changed.system.lifeblood.value === this.lifeblood.min) {
+        this.parent.toggleStatusEffect('dead', { active: true });
+        this.parent.toggleStatusEffect('dying', { active: false });
+      } else if (changed.system.lifeblood.value <= 0) {
+        this.parent.toggleStatusEffect('dead', { active: false });
+        this.parent.toggleStatusEffect('dying', { active: true });
+      } else {
+        this.parent.toggleStatusEffect('dead', { active: false });
+        this.parent.toggleStatusEffect('dying', { active: false });
+      }
+    }
+
+    this.party?.parent.sheet?.render();
+  }
+
+  /** @inheritDoc */
+  async _preCreate(data, options, user) {
+    const allowed = await super._preCreate(data, options, user);
+    if (allowed === false) return false;
+
+    const changes = { prototypeToken: { disposition: CONST.TOKEN_DISPOSITIONS.HOSTILE } };
+
+    if (this.isLifebloodMightDerived && !hasProperty(data, 'system.lifeblood.value')) {
+      changes.system = { lifeblood: { value: this.baseLifeblood + this.qualities.might } };
+    }
+
+    this.parent.updateSource(changes);
+    return true;
+  }
+
+  /** @inheritDoc */
+  async _preUpdate(changes, options, user) {
+    const allowed = await super._preUpdate(changes, options, user);
+    if (allowed === false) return false;
+
+    const lifeblood = this.#clampResourceUpdate(changes, 'lifeblood', [
+      'system.lifeblood.max',
+      'system.qualities.might',
+    ]);
+    if (lifeblood !== undefined) {
+      // Report the change from the displayed value, which effects may have lowered below the stored one
+      const change = lifeblood - this.lifeblood.value;
+      const diff = Math.abs(change);
+      if (diff !== 0) {
+        const tokens = this.parent.getActiveTokens();
+        for (const token of tokens) {
+          canvas.interface
+            .createScrollingText(token.getCenterPoint(), change.signedString(), {
+              fill: change > 0 ? 'green' : 'red',
+            })
+            .catch();
+        }
+
+        if (this.messageOnLifebloodChange) {
+          let messageKey = '';
+
+          if (change > 0) messageKey = 'HONOR_INTRIGUE.Chat.Result.LifebloodGain';
+          else if (change < 0) messageKey = 'HONOR_INTRIGUE.Chat.Result.LifebloodLoss';
+
+          await ChatMessage.create({
+            content: game.i18n.format(messageKey, { amount: diff, name: this.parent.name }),
+            speaker: ChatMessage.getSpeaker({ actor: this.parent }),
+          });
+        }
+      }
+    }
+
+    if (hasProperty(changes, 'system.arcanePower.adjustment') && this.hasArcanePower) {
+      changes.system.arcanePower.adjustment -= this.arcanePower.base;
+    }
+    this.#clampResourceUpdate(changes, 'arcanePower', ['system.arcanePower.adjustment']);
+
+    return true;
+  }
+
   /**
    * Apply an amount of damage to this actor, optionally rolling for protection first.
    */
@@ -310,95 +401,4 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
    * @param {Combatant} combatant
    */
   async startCombat(combatant) {}
-
-  /** @inheritDoc */
-  _onDelete(options, userId) {
-    super._onDelete(options, userId);
-
-    if (this.party) {
-      if (game.user === this.party.parent.legalUpdater) {
-        this.party.removeMembers(this.parent);
-      }
-    }
-  }
-
-  /** @inheritDoc */
-  _onUpdate(changed, options, userId) {
-    super._onUpdate(changed, options, userId);
-
-    if (userId === game.user.id && hasProperty(changed, 'system.lifeblood.value')) {
-      if (changed.system.lifeblood.value === this.lifeblood.min) {
-        this.parent.toggleStatusEffect('dead', { active: true });
-        this.parent.toggleStatusEffect('dying', { active: false });
-      } else if (changed.system.lifeblood.value <= 0) {
-        this.parent.toggleStatusEffect('dead', { active: false });
-        this.parent.toggleStatusEffect('dying', { active: true });
-      } else {
-        this.parent.toggleStatusEffect('dead', { active: false });
-        this.parent.toggleStatusEffect('dying', { active: false });
-      }
-    }
-
-    this.party?.parent.sheet?.render();
-  }
-
-  /** @inheritDoc */
-  async _preCreate(data, options, user) {
-    const allowed = await super._preCreate(data, options, user);
-    if (allowed === false) return false;
-
-    const changes = { prototypeToken: { disposition: CONST.TOKEN_DISPOSITIONS.HOSTILE } };
-
-    if (this.isLifebloodMightDerived && !hasProperty(data, 'system.lifeblood.value')) {
-      changes.system = { lifeblood: { value: this.baseLifeblood + this.qualities.might } };
-    }
-
-    this.parent.updateSource(changes);
-    return true;
-  }
-
-  /** @inheritDoc */
-  async _preUpdate(changes, options, user) {
-    const allowed = await super._preUpdate(changes, options, user);
-    if (allowed === false) return false;
-
-    const lifeblood = this.#clampResourceUpdate(changes, 'lifeblood', [
-      'system.lifeblood.max',
-      'system.qualities.might',
-    ]);
-    if (lifeblood !== undefined) {
-      // Report the change from the displayed value, which effects may have lowered below the stored one
-      const change = lifeblood - this.lifeblood.value;
-      const diff = Math.abs(change);
-      if (diff !== 0) {
-        const tokens = this.parent.getActiveTokens();
-        for (const token of tokens) {
-          canvas.interface
-            .createScrollingText(token.getCenterPoint(), change.signedString(), {
-              fill: change > 0 ? 'green' : 'red',
-            })
-            .catch();
-        }
-
-        if (this.messageOnLifebloodChange) {
-          let messageKey = '';
-
-          if (change > 0) messageKey = 'HONOR_INTRIGUE.Chat.Result.LifebloodGain';
-          else if (change < 0) messageKey = 'HONOR_INTRIGUE.Chat.Result.LifebloodLoss';
-
-          await ChatMessage.create({
-            content: game.i18n.format(messageKey, { amount: diff, name: this.parent.name }),
-            speaker: ChatMessage.getSpeaker({ actor: this.parent }),
-          });
-        }
-      }
-    }
-
-    if (hasProperty(changes, 'system.arcanePower.adjustment') && this.hasArcanePower) {
-      changes.system.arcanePower.adjustment -= this.arcanePower.base;
-    }
-    this.#clampResourceUpdate(changes, 'arcanePower', ['system.arcanePower.adjustment']);
-
-    return true;
-  }
 }
