@@ -350,7 +350,7 @@ export default class HonorIntrigueActorSheet extends ItemCRUDMixin(
       ...ctx,
       actorType: this.document.type ?? 'actor',
       atALoss: this.document.statuses.has('at-a-loss'),
-      hasArcanePower: this.document.itemTypes.career.some((c) => c.system.isArcane),
+      hasArcanePower: this.document.system.hasArcanePower,
       notes: {
         enriched: await foundry.applications.ux.TextEditor.implementation.enrichHTML(this.document.system.notes, {
           rollData: this.document.getRollData(),

@@ -7,10 +7,10 @@
         <div class='resource-item'>
           <div class='resource-value'>
             {{formInput (getValueField 'timber' 'value') value=(getValueFieldValue 'timber' 'value') type='number'
-                        max=(getValueFieldValue 'timber' 'max')
+                        max=system.timber.max
                         min=(getValueFieldValue 'timber' 'min')}}
             <p>/</p>
-            <p class='resource-value-label'>{{getValueFieldValue 'timber' 'max'}}</p>
+            <p class='resource-value-label'>{{system.timber.max}}</p>
           </div>
           <span class='resource-label'>{{localize 'HONOR_INTRIGUE.Actor.Sheet.Labels.Ship.Timber'}}</span>
         </div>

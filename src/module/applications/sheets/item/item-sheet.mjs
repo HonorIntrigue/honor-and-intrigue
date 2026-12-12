@@ -1,12 +1,15 @@
 import { systemPath } from '../../../constants.mjs';
 import { DocumentSheetMixin } from '../../api/_module.mjs';
 
+const { escapeHTML } = foundry.utils;
+
 export default class HonorIntrigueItemSheet extends DocumentSheetMixin(foundry.applications.sheets.ItemSheetV2) {
   /** @inheritDoc */
   static DEFAULT_OPTIONS = {
     actions: {
       addChange: this.#onAddChange,
       createRule: this.#onCreateRule,
+      cycleChangePhase: this.#onCycleChangePhase,
       deleteChange: this.#onDeleteChange,
       deleteRule: this.#onDeleteRule,
     },
@@ -39,14 +42,9 @@ export default class HonorIntrigueItemSheet extends DocumentSheetMixin(foundry.a
    * Add a new change to a rule.
    */
   static async #onAddChange(event, target) {
-    const { effectId } = target.closest('[data-effect-id]').dataset;
-    if (!effectId) return;
-
-    const effect = this.item.effects.get(effectId);
-    const { changes } = effect.system.toObject();
-    changes.push({});
-
-    await effect.update({ 'system.changes': changes });
+    await this.#updateChanges(target, (changes) => {
+      changes.push({});
+    });
   }
 
   /**
@@ -68,32 +66,69 @@ export default class HonorIntrigueItemSheet extends DocumentSheetMixin(foundry.a
   }
 
   /**
+   * Cycle a rule change to the next application phase.
+   */
+  static async #onCycleChangePhase(event, target) {
+    const phases = Object.keys(foundry.documents.ActiveEffect.CHANGE_PHASES);
+    await this.#updateChange(target, (change) => {
+      change.phase = phases[(phases.indexOf(change.phase) + 1) % phases.length];
+    });
+  }
+
+  /**
    * Delete a change from a rule.
    */
   static async #onDeleteChange(event, target) {
-    const { effectId } = target.closest('[data-effect-id]').dataset;
-    if (!effectId) return;
-
-    const effect = this.item.effects.get(effectId);
-    const { changes } = effect.system.toObject();
-    const { index } = target.closest('li').dataset || 0;
-
-    if (changes.length > index) {
+    const index = Number(target.closest('li').dataset.index);
+    await this.#updateChanges(target, (changes) => {
       changes.splice(index, 1);
-      await effect.update({ 'system.changes': changes });
-    }
+    });
   }
 
   /**
    * Delete a rule.
    */
   static async #onDeleteRule(event, target) {
-    const { effectId } = target.closest('[data-effect-id]').dataset;
-    if (!effectId) return;
+    const effect = this.#getEffect(target);
+    if (!effect) return;
 
-    const effect = this.item.effects.get(effectId);
     await effect.delete();
     this.render({ parts: ['rules'] });
+  }
+
+  /**
+   * Get the rule containing an element.
+   * @param {HTMLElement} target Element within the rule.
+   * @returns {ActiveEffect|undefined}
+   */
+  #getEffect(target) {
+    return this.item.effects.get(target.closest('[data-effect-id]').dataset.effectId);
+  }
+
+  /**
+   * Update the rule change containing an element.
+   * @param {HTMLElement} target Element within the change.
+   * @param {(change: object) => void} mutate Modifies the change in place.
+   */
+  async #updateChange(target, mutate) {
+    const index = Number(target.closest('li').dataset.index);
+    await this.#updateChanges(target, (changes) => {
+      mutate(changes[index]);
+    });
+  }
+
+  /**
+   * Update the changes of the rule containing an element.
+   * @param {HTMLElement} target Element within the rule.
+   * @param {(changes: object[]) => void} mutate Modifies the changes in place.
+   */
+  async #updateChanges(target, mutate) {
+    const effect = this.#getEffect(target);
+    if (!effect) return;
+
+    const { changes } = effect.system.toObject();
+    mutate(changes);
+    await effect.update({ 'system.changes': changes });
   }
 
   /** @inheritDoc */
@@ -141,6 +176,22 @@ export default class HonorIntrigueItemSheet extends DocumentSheetMixin(foundry.a
           changeTypes.map(([type, cfg]) => [type, game.i18n.localize(cfg.label)]),
         );
         context.priorities = Object.fromEntries(changeTypes.map(([type, cfg]) => [type, cfg.defaultPriority]));
+        const phaseIcons = { final: 'fa-hourglass-end', initial: 'fa-hourglass-start' };
+        context.phases = Object.fromEntries(
+          Object.entries(foundry.documents.ActiveEffect.CHANGE_PHASES).map(([phase, cfg]) => {
+            const label = game.i18n.localize(cfg.label);
+            const hint = game.i18n.localize(`HONOR_INTRIGUE.EFFECT.Phase.${phase}`);
+            return [
+              phase,
+              {
+                active: phase !== 'initial',
+                icon: phaseIcons[phase],
+                label,
+                tooltip: `<strong>${escapeHTML(label)}</strong><br/>${escapeHTML(hint)}`,
+              },
+            ];
+          }),
+        );
         break;
       }
     }
@@ -169,19 +220,14 @@ export default class HonorIntrigueItemSheet extends DocumentSheetMixin(foundry.a
    * Handles the change of a field in the list of rule changes.
    */
   async onRuleChangesFieldChange(event) {
-    const { effectId } = event.target.closest('[data-effect-id]').dataset;
-    const { index } = event.target.closest('li').dataset || -1;
-    if (!effectId || index === -1) return;
-
-    const effect = this.item.effects.get(effectId);
-    const { changes } = effect.system.toObject();
     const {
       dataset: { name },
       value,
     } = event.target;
 
-    changes[index][name] = value;
-    await effect.update({ 'system.changes': changes });
+    await this.#updateChange(event.target, (change) => {
+      change[name] = value;
+    });
     this.render({ parts: ['rules'] });
   }
 
@@ -189,10 +235,6 @@ export default class HonorIntrigueItemSheet extends DocumentSheetMixin(foundry.a
    * Handles changing the name of an inline rule.
    */
   async onRuleNameChange(event) {
-    const { effectId } = event.target.closest('[data-effect-id]').dataset;
-    if (!effectId) return;
-
-    const effect = this.item.effects.get(effectId);
-    await effect.update({ name: event.target.value });
+    await this.#getEffect(event.target)?.update({ name: event.target.value });
   }
 }

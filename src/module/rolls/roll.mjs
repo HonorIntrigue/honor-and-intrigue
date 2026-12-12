@@ -74,7 +74,7 @@ export default class HonorIntrigueRoll extends foundry.dice.Roll {
    * @returns {[OperatorTerm, NumericTerm]}
    */
   static constructNumericTerm(value, { negative = false } = {}) {
-    if (Number.isNaN(value) || value === 0) return [];
+    if (!Number.isFinite(value) || value === 0) return [];
 
     if (negative && value > 0) value *= -1;
 

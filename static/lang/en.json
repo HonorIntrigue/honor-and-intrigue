@@ -30,6 +30,10 @@
       "demanding": "Demanding"
     },
     "EFFECT": {
+      "Phase": {
+        "final": "Applied after derived values are computed. Use this for rules that must set an exact value or use the result of a derived value, such as the Multiply type.",
+        "initial": "Applied before derived values are computed, which factor in this value. Recommended for most changes."
+      },
       "Status": {
         "AtALoss": "At a Loss",
         "Defeated": "Defeated",

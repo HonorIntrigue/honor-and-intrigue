@@ -53,6 +53,13 @@
                          value='{{change.priority}}' />
                 </div>
                 <div class='controls'>
+                  {{#with (lookup @root.phases change.phase) as |phase|}}
+                    <button type='button'
+                            aria-label='{{phase.label}}'
+                            class='inline-control icon fa-solid change-phase {{phase.icon}}{{#if phase.active}} active{{/if}}'
+                            data-action='cycleChangePhase'
+                            data-tooltip-html='{{phase.tooltip}}'></button>
+                  {{/with}}
                   <button type='button'
                           class='inline-control icon fa-solid fa-trash'
                           data-action='deleteChange'></button>

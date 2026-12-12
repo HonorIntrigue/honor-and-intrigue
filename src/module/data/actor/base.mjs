@@ -4,7 +4,7 @@ import { determineManeuverOutcome } from '../../utils/rollUtils.mjs';
 import HonorIntrigueSystemModel from '../system-model.mjs';
 
 const fields = foundry.data.fields;
-const { hasProperty } = foundry.utils;
+const { deepClone, getProperty, hasProperty, setProperty } = foundry.utils;
 
 export default class BaseActorModel extends HonorIntrigueSystemModel {
   /** @inheritDoc **/
@@ -33,6 +33,8 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
       ),
     );
 
+    // For types that derive lifeblood.max from Might, the stored max is ignored and recomputed in prepareBaseData; the
+    // field remains so effects targeting system.lifeblood.max are validated against it.
     schema.lifeblood = new fields.SchemaField({
       max: new fields.NumberField({ min: 1, initial: 1, integer: true, nullable: false }),
       min: new fields.NumberField({ initial: 0, integer: true, nullable: false }),
@@ -66,6 +68,13 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
   }
 
   /**
+   * Flag that indicates if the actor has an arcane career, and with it Arcane Power.
+   */
+  get hasArcanePower() {
+    return this.arcanePower.base !== undefined;
+  }
+
+  /**
    * Flag that indicates if the max value of lifeblood should be derived from Might.
    */
   get isLifebloodMightDerived() {
@@ -77,6 +86,31 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
    */
   get messageOnLifebloodChange() {
     return this.parent.inCombat;
+  }
+
+  /**
+   * Clamp a resource value in an update to the max that results from the update, including effects.
+   * @param {object} changes The candidate changes, modified in place.
+   * @param {string} key The resource key.
+   * @param {string[]} maxPaths Paths of the stored values the resource's max derives from.
+   * @returns {number|undefined} The clamped value, or undefined if the update changes neither the value nor its max.
+   */
+  #clampResourceUpdate(changes, key, maxPaths) {
+    const valuePath = `system.${key}.value`;
+    // Sheets submit unchanged values too, so compare against the stored ones
+    const changesMax = maxPaths.some(
+      (path) => hasProperty(changes, path) && getProperty(changes, path) !== getProperty(this.parent._source, path),
+    );
+    if (!changesMax && !hasProperty(changes, valuePath)) return undefined;
+
+    // Prepare the updated actor to clamp against the max that results from the update
+    const { min = -Infinity, max } = changesMax
+      ? this.parent.clone(deepClone(changes), { keepId: true }).system[key]
+      : this[key];
+    const current = this._source[key].value;
+    const value = Math.clamp(getProperty(changes, valuePath) ?? current, min, max);
+    if (value !== current || hasProperty(changes, valuePath)) setProperty(changes, valuePath, value);
+    return value;
   }
 
   /**
@@ -131,6 +165,23 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
   prepareBaseData() {
     super.prepareBaseData();
     this.party ??= game.actors?.find((a) => a.type === 'party' && a.system.members.has(this.parent.uuid))?.system;
+    // Derived maxima are computed from stored values here so initial phase effects apply to the whole value; effects on
+    // the values they derive from are added in prepareDerivedData
+    if (this.isLifebloodMightDerived) this.lifeblood.max = this.baseLifeblood + this.qualities.might;
+
+    const arcaneCareer = this.parent.itemTypes.career
+      .filter((c) => c.system.isArcane)
+      .sort((a, b) => a.system.rank - b.system.rank)
+      .at(-1);
+    if (arcaneCareer) {
+      this.arcanePower.career = arcaneCareer.id;
+      // Max Arcane Power before the stored adjustment, which the sheet edits as the max
+      this.arcanePower.base = 10 + arcaneCareer.system.rank;
+      // Max Arcane Power before any effects, for display
+      this.arcanePower.sourceMax = this.arcanePower.max = this.arcanePower.base + (this.arcanePower.adjustment ?? 0);
+    } else {
+      this.arcanePower.max = 0;
+    }
   }
 
   /** @inheritDoc */
@@ -148,13 +199,13 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
       this.combatAbilities.defense -= 2;
     }
 
-    const arcaneCareer = this.parent.itemTypes.career
-      .filter((c) => c.system.isArcane)
-      .sort((a, b) => a.system.rank - b.system.rank)
-      .at(-1);
-    if (arcaneCareer) {
-      this.arcanePower.career = arcaneCareer.id;
-      this.arcanePower.max = 10 + arcaneCareer.system.rank + this.arcanePower.adjustment;
+    // Effects on the values the maxima derive from were applied after prepareBaseData computed them
+    if (this.isLifebloodMightDerived) {
+      this.lifeblood.max += this.qualities.might - this._source.qualities.might;
+    }
+
+    if (this.hasArcanePower) {
+      this.arcanePower.max += (this.arcanePower.adjustment ?? 0) - (this._source.arcanePower.adjustment ?? 0);
     }
   }
 
@@ -298,9 +349,8 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
 
     const changes = { prototypeToken: { disposition: CONST.TOKEN_DISPOSITIONS.HOSTILE } };
 
-    if (this.isLifebloodMightDerived) {
-      changes.system = { lifeblood: {} };
-      changes.system.lifeblood.max = changes.system.lifeblood.value = this.baseLifeblood + this.qualities.might;
+    if (this.isLifebloodMightDerived && !hasProperty(data, 'system.lifeblood.value')) {
+      changes.system = { lifeblood: { value: this.baseLifeblood + this.qualities.might } };
     }
 
     this.parent.updateSource(changes);
@@ -312,20 +362,13 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
     const allowed = await super._preUpdate(changes, options, user);
     if (allowed === false) return false;
 
-    let { min, max } = this.lifeblood;
-
-    if (hasProperty(changes, 'system.qualities.might')) {
-      if (max && this.isLifebloodMightDerived) {
-        max = this.baseLifeblood + changes.system.qualities.might;
-        changes.system.lifeblood.max = max;
-      }
-    }
-
-    if (hasProperty(changes, 'system.lifeblood.value')) {
-      changes.system.lifeblood.value = Math.max(changes.system.lifeblood.value, min);
-      if (max) changes.system.lifeblood.value = Math.min(changes.system.lifeblood.value, max);
-
-      const change = changes.system.lifeblood.value - this.lifeblood.value;
+    const lifeblood = this.#clampResourceUpdate(changes, 'lifeblood', [
+      'system.lifeblood.max',
+      'system.qualities.might',
+    ]);
+    if (lifeblood !== undefined) {
+      // Report the change from the displayed value, which effects may have lowered below the stored one
+      const change = lifeblood - this.lifeblood.value;
       const diff = Math.abs(change);
       if (diff !== 0) {
         const tokens = this.parent.getActiveTokens();
@@ -351,14 +394,10 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
       }
     }
 
-    if (hasProperty(changes, 'system.arcanePower.adjustment')) {
-      const arcaneCareer = this.parent.items.get(this.arcanePower.career);
-      changes.system.arcanePower.adjustment -= 10 + arcaneCareer.system.rank;
+    if (hasProperty(changes, 'system.arcanePower.adjustment') && this.hasArcanePower) {
+      changes.system.arcanePower.adjustment -= this.arcanePower.base;
     }
-
-    if (hasProperty(changes, 'system.arcanePower.value')) {
-      changes.system.arcanePower.value = Math.min(changes.system.arcanePower.value, this.arcanePower.max);
-    }
+    this.#clampResourceUpdate(changes, 'arcanePower', ['system.arcanePower.adjustment']);
 
     return true;
   }

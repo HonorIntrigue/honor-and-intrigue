@@ -6,14 +6,14 @@
       <div class='resources'>
         <div class='resource-item'>
           <div class='resource-value'>
-            {{formInput systemFields.lifeblood.fields.value value=this.system.lifeblood.value type='number' max=this.system.lifeblood.max
+            {{formInput systemFields.lifeblood.fields.value value=source.system.lifeblood.value type='number' max=this.system.lifeblood.max
                         min=this.system.lifeblood.min}}
             {{#if (ne actorType 'pawn')}}
               <p>/</p>
               {{#if this.system.isLifebloodMightDerived}}
                 <p class='resource-value-label'>{{this.system.lifeblood.max}}</p>
               {{else}}
-                {{formInput systemFields.lifeblood.fields.max value=this.system.lifeblood.max type='number'}}
+                {{formInput systemFields.lifeblood.fields.max value=source.system.lifeblood.max type='number'}}
               {{/if}}
             {{/if}}
           </div>
@@ -23,7 +23,7 @@
         {{#if (or (eq actorType 'hero') (eq actorType 'villain'))}}
           <div class='resource-item'>
             <div class='resource-value'>
-              {{formInput systemFields.composure value=this.system.composure type='number' max=systemFields.composure.max}}
+              {{formInput systemFields.composure value=source.system.composure type='number' max=systemFields.composure.max}}
               <p>/</p>
               <p class='resource-value-label'>{{systemFields.composure.max}}</p>
             </div>
@@ -33,7 +33,7 @@
         {{#if (eq actorType 'retainer')}}
           <div class='resource-item'>
             <div class='resource-value'>
-              {{formInput systemFields.level value=this.system.level type='number'}}
+              {{formInput systemFields.level value=source.system.level type='number'}}
             </div>
             <span class='resource-label'>{{localize 'HONOR_INTRIGUE.Sheet.Labels.Level'}}</span>
           </div>
@@ -41,7 +41,7 @@
         {{#if (eq actorType 'pawn')}}
           <div class='resource-item'>
             <div class='resource-value'>
-              {{formInput systemFields.competence value=this.system.competence type='number'}}
+              {{formInput systemFields.competence value=source.system.competence type='number'}}
             </div>
             <span class='resource-label'>{{localize 'HONOR_INTRIGUE.Sheet.Labels.Competence'}}</span>
           </div>
@@ -91,9 +91,9 @@
 
           <div class='characteristic arcane-power'>
             <div class='arcane-power-value'>
-              {{formInput systemFields.arcanePower.fields.value value=system.arcanePower.value max=system.arcanePower.max type='number'}}
+              {{formInput systemFields.arcanePower.fields.value value=source.system.arcanePower.value max=system.arcanePower.max type='number'}}
               <p>/</p>
-              {{formInput systemFields.arcanePower.fields.adjustment value=system.arcanePower.max type='number'}}
+              {{formInput systemFields.arcanePower.fields.adjustment value=system.arcanePower.sourceMax type='number'}}
             </div>
             <p class='characteristic-label'
                data-tooltip='HONOR_INTRIGUE.Sheet.Hints.ArcanePower'>{{localize 'HONOR_INTRIGUE.Sheet.Labels.ArcanePower'}}</p>

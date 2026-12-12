@@ -62,7 +62,7 @@
           align-items: center;
           display: grid;
           gap: 0.25rem;
-          grid-template-columns: 2fr 1fr 1fr 60px 20px;
+          grid-template-columns: 2fr 1fr 1fr 60px 60px;
           margin-top: 0.5rem;
           padding: 0.5rem;
 
@@ -81,6 +81,16 @@
           ol,
           ol li {
             display: contents;
+          }
+
+          .controls {
+            display: flex;
+            gap: 0.25rem;
+            justify-content: flex-end;
+          }
+
+          .change-phase.active {
+            color: var(--color-warm-2);
           }
         }
       }

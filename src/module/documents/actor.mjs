@@ -1,4 +1,17 @@
 export default class HonorIntrigueActor extends foundry.documents.Actor {
+  /**
+   * Keys of the actor's resources whose value may not exceed their prepared max. Static, since data preparation runs
+   * during construction, before instance private methods are installed.
+   * @param {BaseActorModel} system The actor's system data.
+   * @returns {string[]}
+   */
+  static #cappedResources(system) {
+    const keys = [];
+    if (system.hasArcanePower) keys.push('arcanePower');
+    if (system.lifeblood) keys.push('lifeblood');
+    return keys;
+  }
+
   /** @inheritDoc */
   static async createDialog(data = {}, createOptions = {}, dialogOptions = {}) {
     return super.createDialog(data, createOptions, {
@@ -30,6 +43,39 @@ export default class HonorIntrigueActor extends foundry.documents.Actor {
     return firstUpdater ?? null;
   }
 
+  /**
+   * Lower stored resource values above their prepared max, which embedded documents such as effects and careers may
+   * have lowered. Only the user who changed them saves the result.
+   * @param {string} userId The ID of the user who changed the embedded documents.
+   */
+  #saveCappedResources(userId) {
+    if (userId !== game.user.id) return;
+    const update = {};
+    for (const key of HonorIntrigueActor.#cappedResources(this.system)) {
+      const { max } = this.system[key];
+      if (this._source.system[key].value > max) update[`system.${key}.value`] = max;
+    }
+    if (!foundry.utils.isEmpty(update)) this.update(update);
+  }
+
+  /** @inheritDoc */
+  _onCreateDescendantDocuments(parent, collection, documents, data, options, userId) {
+    super._onCreateDescendantDocuments(parent, collection, documents, data, options, userId);
+    this.#saveCappedResources(userId);
+  }
+
+  /** @inheritDoc */
+  _onDeleteDescendantDocuments(parent, collection, documents, ids, options, userId) {
+    super._onDeleteDescendantDocuments(parent, collection, documents, ids, options, userId);
+    this.#saveCappedResources(userId);
+  }
+
+  /** @inheritDoc */
+  _onUpdateDescendantDocuments(parent, collection, documents, changes, options, userId) {
+    super._onUpdateDescendantDocuments(parent, collection, documents, changes, options, userId);
+    this.#saveCappedResources(userId);
+  }
+
   /** @inheritDoc */
   getRollData() {
     const rollData = {
@@ -43,6 +89,17 @@ export default class HonorIntrigueActor extends foundry.documents.Actor {
     }
 
     return rollData;
+  }
+
+  /** @inheritDoc */
+  prepareData() {
+    super.prepareData();
+
+    // Until a lowered max is saved to the stored value, display the value within it
+    for (const key of HonorIntrigueActor.#cappedResources(this.system)) {
+      const resource = this.system[key];
+      resource.value = Math.min(resource.value, resource.max);
+    }
   }
 
   /**

@@ -6,11 +6,6 @@ export default class BaseEffectModel extends HonorIntrigueSystemMixin(foundry.da
     return { type: 'base' };
   }
 
-  /** @inheritDoc */
-  static defineSchema() {
-    return { ...super.defineSchema() };
-  }
-
   /**
    * Attaches status effect modifiers to a roll object.
    * @param {Object} modifiers The roll options object to modify.
