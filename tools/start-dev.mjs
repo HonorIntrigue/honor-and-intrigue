@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { spawn } from 'node:child_process';
+import { execSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 
 if (fs.existsSync('.env')) {
@@ -18,6 +18,8 @@ const dataPath = process.env.FOUNDRY_DATA_PATH;
 if (!foundryPath || !dataPath) {
   throw 'Could not find Foundry application and/or data path';
 }
+
+execSync('node tools/build.mjs --dev', { stdio: 'inherit' });
 
 const args = [
   'pnpm run dev:code',

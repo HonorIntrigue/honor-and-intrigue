@@ -26,8 +26,10 @@ for (const [src, dest] of copies) {
 // Ensure public/css exists
 fs.mkdirSync('public/css', { recursive: true });
 
-// Run code, css, and packs builds in parallel
-execSync('pnpm exec concurrently "pnpm build:code" "pnpm build:css" "pnpm build:packs"', {
+// Run code, css, and packs builds in parallel; --dev skips packs so unexported compendium edits survive
+const tasks = ['"pnpm build:code"', '"pnpm build:css"'];
+if (!process.argv.includes('--dev')) tasks.push('"pnpm build:packs"');
+execSync(`pnpm exec concurrently ${tasks.join(' ')}`, {
   stdio: 'inherit',
   shell: true,
 });
