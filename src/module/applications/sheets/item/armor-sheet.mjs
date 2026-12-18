@@ -16,15 +16,4 @@ export default class ArmorItemSheet extends HonorIntrigueItemSheet {
       tabs: [{ id: 'description' }, { id: 'details' }, { id: 'rules' }],
     },
   };
-
-  /** @inheritDoc */
-  _processFormData(event, form, formData) {
-    const data = super._processFormData(event, form, formData);
-
-    if (foundry.utils.hasProperty(data, 'system.protection.value') && !!data.system.protection.value) {
-      data.system.protection = hi.utils.valueToFormulaField(data.system.protection.value);
-    }
-
-    return data;
-  }
 }

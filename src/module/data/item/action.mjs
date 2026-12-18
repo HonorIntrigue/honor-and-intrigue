@@ -1,4 +1,5 @@
 import { HonorIntrigueDamageRoll } from '../../rolls/_module.mjs';
+import { FormulaField } from '../fields/_module.mjs';
 import BaseItemModel from './base.mjs';
 
 export default class ActionModel extends BaseItemModel {
@@ -27,16 +28,7 @@ export default class ActionModel extends BaseItemModel {
         flatModifier: new fields.NumberField({ initial: 0, integer: true, nullable: false }),
       }),
     });
-    schema.damageFormula = new fields.SchemaField({
-      dieSize: new fields.NumberField({
-        choices: hi.CONFIG.damageDiceValues,
-        initial: null,
-        integer: true,
-        nullable: true,
-      }),
-      flatModifier: new fields.NumberField({ initial: 0, integer: true, nullable: false }),
-      numDice: new fields.NumberField({ initial: null, integer: true, min: 1 }),
-    });
+    schema.damageFormula = new FormulaField();
 
     return schema;
   }
@@ -105,13 +97,6 @@ export default class ActionModel extends BaseItemModel {
       !!this.abilityCheck.opposedBy?.combatAbility ||
       (this.abilityCheck.opposedBy?.flatModifier ?? 0) !== 0
     );
-  }
-
-  /** @inheritDoc */
-  prepareDerivedData() {
-    super.prepareDerivedData();
-
-    this.damageFormula.value = hi.utils.valueFromFormulaField(this.damageFormula);
   }
 
   /**

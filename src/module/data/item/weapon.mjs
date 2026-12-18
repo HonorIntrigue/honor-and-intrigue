@@ -1,4 +1,5 @@
 import { HonorIntrigueDamageRoll } from '../../rolls/_module.mjs';
+import { FormulaField } from '../fields/_module.mjs';
 import EquipmentModel from './equipment.mjs';
 
 export default class WeaponModel extends EquipmentModel {
@@ -15,16 +16,7 @@ export default class WeaponModel extends EquipmentModel {
     const fields = foundry.data.fields;
     const schema = super.defineSchema();
 
-    schema.damageFormula = new fields.SchemaField({
-      dieSize: new fields.NumberField({
-        choices: hi.CONFIG.damageDiceValues,
-        initial: 6,
-        integer: true,
-        nullable: true,
-      }),
-      flatModifier: new fields.NumberField({ initial: 0, integer: true, nullable: false }),
-      numDice: new fields.NumberField({ initial: 1, integer: true, min: 1 }),
-    });
+    schema.damageFormula = new FormulaField({ initialDice: { dieSize: 6, numDice: 1 } });
     schema.handsHeld = new fields.NumberField({ initial: 0, integer: true, min: 0, max: 3, nullable: false });
     schema.loadActions = new fields.SchemaField({
       needed: new fields.NumberField({ initial: 0, integer: true, min: 0 }),
@@ -54,13 +46,6 @@ export default class WeaponModel extends EquipmentModel {
    */
   get isLoaded() {
     return this.loadActions.spent >= this.loadActions.needed;
-  }
-
-  /** @inheritDoc */
-  prepareDerivedData() {
-    super.prepareDerivedData();
-
-    this.damageFormula.value = hi.utils.valueFromFormulaField(this.damageFormula);
   }
 
   /**

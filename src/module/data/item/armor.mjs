@@ -1,3 +1,4 @@
+import { FormulaField } from '../fields/_module.mjs';
 import EquipmentModel from './equipment.mjs';
 
 export default class ArmorModel extends EquipmentModel {
@@ -11,27 +12,10 @@ export default class ArmorModel extends EquipmentModel {
 
   /** @inheritDoc */
   static defineSchema() {
-    const fields = foundry.data.fields;
     const schema = super.defineSchema();
 
-    schema.protection = new fields.SchemaField({
-      dieSize: new fields.NumberField({
-        choices: hi.CONFIG.damageDiceValues,
-        initial: 6,
-        integer: true,
-        nullable: true,
-      }),
-      flatModifier: new fields.NumberField({ initial: 0, integer: true, nullable: false }),
-      numDice: new fields.NumberField({ initial: 1, integer: true, min: 1 }),
-    });
+    schema.protection = new FormulaField({ initialDice: { dieSize: 6, numDice: 1 } });
 
     return schema;
-  }
-
-  /** @inheritDoc */
-  prepareDerivedData() {
-    super.prepareDerivedData();
-
-    this.protection.value = hi.utils.valueFromFormulaField(this.protection);
   }
 }

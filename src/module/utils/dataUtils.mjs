@@ -5,10 +5,10 @@
  * @property {String} value
  */
 /**
- * @typedef {Object} FormulaField
- * @property {Number} numDice
- * @property {Number} [dieSize]
+ * @typedef {Object} FormulaFieldData
+ * @property {Number|null} dieSize
  * @property {Number} flatModifier
+ * @property {Number|null} numDice
  */
 
 const FormulaRegex = /^(\d+)d(\d+)([+-]\d+)?$/;
@@ -33,7 +33,7 @@ export async function enrichedFieldToContext(document, field, value) {
 
 /**
  * Prepare a `value` string for a dice formula field.
- * @param {FormulaField} field
+ * @param {FormulaFieldData} field
  */
 export function valueFromFormulaField(field) {
   let value = '';
@@ -43,7 +43,7 @@ export function valueFromFormulaField(field) {
   }
 
   if (field.flatModifier !== 0) {
-    value += new Intl.NumberFormat(game.i18n.lang, { signDisplay: 'always' }).format(field.flatModifier);
+    value += `${field.flatModifier > 0 ? '+' : ''}${field.flatModifier}`;
   }
 
   return value;
@@ -52,7 +52,7 @@ export function valueFromFormulaField(field) {
 /**
  * Process a `value` string into a formula schema.
  * @param {String} value
- * @returns {FormulaField}
+ * @returns {FormulaFieldData}
  */
 export function valueToFormulaField(value) {
   value = value.replaceAll(/\s/g, '');

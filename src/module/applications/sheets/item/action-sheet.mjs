@@ -16,15 +16,4 @@ export default class ActionItemSheet extends HonorIntrigueItemSheet {
       tabs: [{ id: 'description' }, { id: 'details' }, { id: 'rules' }],
     },
   };
-
-  /** @inheritDoc */
-  _processFormData(event, form, formData) {
-    const data = super._processFormData(event, form, formData);
-
-    if (foundry.utils.hasProperty(data, 'system.damageFormula.value') && !!data.system.damageFormula.value) {
-      data.system.damageFormula = hi.utils.valueToFormulaField(data.system.damageFormula.value);
-    }
-
-    return data;
-  }
 }
