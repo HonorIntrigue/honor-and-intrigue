@@ -162,7 +162,7 @@ export default class RollDialog extends FormApplicationMixin(foundry.application
     context = await super._preparePartContext(partId, context, options);
 
     if (partId === 'footer') {
-      context.rollModes = CONFIG.Dice.rollModes;
+      context.rollModes = CONFIG.ChatMessage.modes;
     }
 
     return context;

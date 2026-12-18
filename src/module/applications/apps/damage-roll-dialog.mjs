@@ -85,7 +85,7 @@ export default class DamageRollDialog extends FormApplicationMixin(foundry.appli
     context = await super._preparePartContext(partId, context, options);
 
     if (partId === 'footer') {
-      context.rollModes = CONFIG.Dice.rollModes;
+      context.rollModes = CONFIG.ChatMessage.modes;
     }
 
     return context;
