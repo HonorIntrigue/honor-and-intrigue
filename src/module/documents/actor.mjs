@@ -98,6 +98,20 @@ export default class HonorIntrigueActor extends foundry.documents.Actor {
     return rollData;
   }
 
+  /**
+   * Single values shown as token bars are reported as bars by the token HUD, but are stored directly rather than under
+   * a value key, so they are updated as values, clamped to their field's bounds.
+   * @inheritDoc
+   */
+  async modifyTokenAttribute(attribute, value, isDelta = false, isBar = true) {
+    const current = foundry.utils.getProperty(this.system, attribute);
+    if (!isBar || !Number.isNumeric(current)) return super.modifyTokenAttribute(attribute, value, isDelta, isBar);
+
+    const { max = Infinity, min = -Infinity } = this.system.getFieldForProperty(attribute) ?? {};
+    const update = Math.clamp(isDelta ? current + value : value, min, max);
+    return super.modifyTokenAttribute(attribute, update, false, false);
+  }
+
   /** @inheritDoc */
   prepareData() {
     super.prepareData();
