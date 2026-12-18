@@ -82,16 +82,16 @@ export default class HonorIntrigueActorSheet extends ItemCRUDMixin(
     const { itemId } = target.closest('.item').dataset;
     const item = this.actor.items.get(itemId);
 
-    if (item?.type === 'armor' && item.system.protection) {
+    if (item?.type === 'armor' && item.system.protection.value) {
       const result = await HonorIntrigueProtectionRoll.roll([item]);
       return ChatMessage.create(
         {
           flavor: game.i18n.localize('HONOR_INTRIGUE.Chat.Roll.Flavor.Protection'),
           rolls: [result],
           sound: CONFIG.sounds.dice,
-          speaker: ChatMessage.getSpeaker({ actor: this.parent }),
+          speaker: ChatMessage.getSpeaker({ actor: this.actor }),
           system: {
-            protectionItems: { itemId: { formula: item.protection, name: item.name } },
+            protectionItems: { [item.id]: { formula: item.system.protection.value, name: item.name } },
           },
           type: 'damageResult',
         },
@@ -502,7 +502,7 @@ export default class HonorIntrigueActorSheet extends ItemCRUDMixin(
                   ),
                 },
               },
-              rollable: !!item.system.protection,
+              rollable: !!item.system.protection.value,
             }),
             this._sortItemByName,
           ),

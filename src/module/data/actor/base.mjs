@@ -220,6 +220,8 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
       if (!result) return; // prompt cancelled
 
       const { protectionItems, rollMode, rolls } = result;
+      // v14 ChatMessage creation replaces the Roll instances in `rolls` with serialized JSON, so pull it out early
+      const protection = rolls[0].total;
       const { id } = await ChatMessage.create(
         {
           flavor: game.i18n.localize('HONOR_INTRIGUE.Chat.Roll.Flavor.Protection'),
@@ -239,7 +241,7 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
         await game.dice3d.waitFor3DAnimationByMessageID(id);
       }
 
-      amount = Math.max(1, amount - rolls[0].total);
+      amount = Math.max(1, amount - protection);
     }
 
     return this.parent.update({ 'system.lifeblood.value': this.lifeblood.value - amount });

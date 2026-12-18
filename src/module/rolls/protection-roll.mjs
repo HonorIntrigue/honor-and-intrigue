@@ -31,7 +31,7 @@ export default class HonorIntrigueProtectionRoll extends foundry.dice.Roll {
 
     return {
       protectionItems: Object.fromEntries(
-        items.map((curr) => [curr.id, { formula: curr.protection, name: curr.name }]),
+        items.map((curr) => [curr.id, { formula: curr.system.protection.value, name: curr.name }]),
       ),
       rollMode,
       rolls: [roll],
