@@ -29,7 +29,7 @@
       height: 40px;
       justify-content: center;
       position: relative;
-      width: 100px;
+      width: 120px;
 
       .resource-label {
         background: light-dark(var(--color-navy), var(--color-gold));

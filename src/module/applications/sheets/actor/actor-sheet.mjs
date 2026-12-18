@@ -192,6 +192,37 @@ export default class HonorIntrigueActorSheet extends ItemCRUDMixin(
   #expanded = new Set();
 
   /**
+   * Describe the effect impact on each value that effects change, keyed by property path. A derived value counts effects
+   * on the values it derives from as its own.
+   * @returns {Record<string, { cssClass: string, delta: string, tooltip: string }>}
+   */
+  #prepareEffectImpacts() {
+    const { escapeHTML, flattenObject, getProperty } = foundry.utils;
+    const { appliedEffects, overrides, system } = this.actor;
+    const { derivedInputs } = system;
+    const overridden = new Set(Object.keys(flattenObject(overrides)));
+    const impacts = {};
+    for (const path of new Set([...overridden, ...Object.keys(derivedInputs)])) {
+      const keys = [path, ...(derivedInputs[path] ?? [])];
+      if (!keys.some((key) => overridden.has(key))) continue;
+
+      const effective = getProperty(this.actor, path);
+      const stored = system.storedValue(path);
+      if (typeof effective !== 'number' || typeof stored !== 'number' || effective === stored) continue;
+
+      const names = appliedEffects
+        .filter((effect) => effect.system.changes.some((change) => keys.includes(change.key)))
+        .map((effect) => escapeHTML(effect.name));
+      impacts[path] = {
+        cssClass: effective > stored ? 'effect-boosted' : 'effect-penalized',
+        delta: (effective - stored).signedString(),
+        tooltip: names.join('<br/>'),
+      };
+    }
+    return impacts;
+  }
+
+  /**
    * Parses an action for its roll options and kicks off the roll.
    */
   async #rollAction(action, options = {}) {
@@ -228,9 +259,9 @@ export default class HonorIntrigueActorSheet extends ItemCRUDMixin(
   _getItemListContextOptions() {
     return [
       {
-        name: 'HONOR_INTRIGUE.Actor.Sheet.Tooltips.SendToChat',
+        label: 'HONOR_INTRIGUE.Actor.Sheet.Tooltips.SendToChat',
         icon: '<i class="fa-solid fa-message-lines"></i>',
-        callback: async (target) => {
+        onClick: async (_, target) => {
           const { itemId } = target.dataset;
           const item = this.actor.items.get(itemId);
 
@@ -504,6 +535,9 @@ export default class HonorIntrigueActorSheet extends ItemCRUDMixin(
         );
         context.maneuvers = await this._prepareManeuversContext();
         context.readiedEquipment = await this._prepareReadiedEquipment();
+        break;
+      case 'sidebar':
+        context.effectImpacts = this.#prepareEffectImpacts();
         break;
     }
 

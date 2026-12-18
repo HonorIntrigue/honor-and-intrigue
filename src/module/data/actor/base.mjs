@@ -67,6 +67,13 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
     return 10;
   }
 
+  /** @inheritDoc */
+  get derivedInputs() {
+    const inputs = { 'system.arcanePower.max': ['system.arcanePower.adjustment'] };
+    if (this.isLifebloodMightDerived) inputs['system.lifeblood.max'] = ['system.qualities.might'];
+    return inputs;
+  }
+
   /**
    * Flag that indicates if the actor has an arcane career, and with it Arcane Power.
    */
@@ -152,7 +159,7 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
     const changes = { prototypeToken: { disposition: CONST.TOKEN_DISPOSITIONS.HOSTILE } };
 
     if (this.isLifebloodMightDerived && !hasProperty(data, 'system.lifeblood.value')) {
-      changes.system = { lifeblood: { value: this.baseLifeblood + this.qualities.might } };
+      changes.system = { lifeblood: { value: this.storedValue('system.lifeblood.max') } };
     }
 
     this.parent.updateSource(changes);
@@ -258,7 +265,7 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
     this.party ??= game.actors?.find((a) => a.type === 'party' && a.system.members.has(this.parent.uuid))?.system;
     // Derived maxima are computed from stored values here so initial phase effects apply to the whole value; effects on
     // the values they derive from are added in prepareDerivedData
-    if (this.isLifebloodMightDerived) this.lifeblood.max = this.baseLifeblood + this.qualities.might;
+    if (this.isLifebloodMightDerived) this.lifeblood.max = this.storedValue('system.lifeblood.max');
 
     const arcaneCareer = this.parent.itemTypes.career
       .filter((c) => c.system.isArcane)
@@ -268,8 +275,7 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
       this.arcanePower.career = arcaneCareer.id;
       // Max Arcane Power before the stored adjustment, which the sheet edits as the max
       this.arcanePower.base = 10 + arcaneCareer.system.rank;
-      // Max Arcane Power before any effects, for display
-      this.arcanePower.sourceMax = this.arcanePower.max = this.arcanePower.base + (this.arcanePower.adjustment ?? 0);
+      this.arcanePower.max = this.storedValue('system.arcanePower.max');
     } else {
       this.arcanePower.max = 0;
     }
@@ -401,4 +407,17 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
    * @param {Combatant} combatant
    */
   async startCombat(combatant) {}
+
+  /** @inheritDoc */
+  storedValue(path) {
+    switch (path) {
+      case 'system.arcanePower.max':
+        if (this.hasArcanePower) return this.arcanePower.base + (this._source.arcanePower.adjustment ?? 0);
+        break;
+      case 'system.lifeblood.max':
+        if (this.isLifebloodMightDerived) return this.baseLifeblood + this._source.qualities.might;
+        break;
+    }
+    return super.storedValue(path);
+  }
 }

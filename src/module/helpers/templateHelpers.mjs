@@ -6,6 +6,7 @@ export function initialize() {
     getItemControls,
     hasProperty,
     spread,
+    storedValue,
   });
 }
 
@@ -123,4 +124,13 @@ export function spread(options) {
   const entries = Object.entries(options).map(([k, v]) => `${k}="${v}"`);
 
   return new Handlebars.SafeString(entries.join(' '));
+}
+
+/**
+ * Get the stored value of a document's property, before any effects apply.
+ * @param {foundry.abstract.Document} document
+ * @param {string} path Property path, relative to the document.
+ */
+export function storedValue(document, path) {
+  return document.system.storedValue(path);
 }

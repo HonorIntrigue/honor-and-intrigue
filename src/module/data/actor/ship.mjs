@@ -46,11 +46,48 @@ export default class ShipActorModel extends HonorIntrigueSystemModel {
   }
 
   /** @inheritDoc */
+  get derivedInputs() {
+    return { 'system.timber.max': ['system.qualities.hull', 'system.qualities.size'] };
+  }
+
+  /** @inheritDoc */
+  async _preCreate(data, options, user) {
+    const allowed = await super._preCreate(data, options, user);
+    if (allowed === false) return false;
+
+    this.parent.updateSource({
+      tons: { value: Math.max(5, 10 * this.qualities.size) },
+    });
+    return true;
+  }
+
+  /** @inheritDoc */
+  async _preUpdate(changes, options, user) {
+    const allowed = await super._preUpdate(changes, options, user);
+    if (allowed === false) return false;
+
+    if (foundry.utils.hasProperty(changes, 'system.complement.value')) {
+      changes.system.complement.value /= 100;
+    }
+
+    return true;
+  }
+
+  /** @inheritDoc */
+  prepareBaseData() {
+    super.prepareBaseData();
+    // Computed from stored values here so initial phase effects apply to the whole value; effects on the values it
+    // derives from are added in prepareDerivedData
+    this.timber.max = this.storedValue('system.timber.max');
+  }
+
+  /** @inheritDoc */
   prepareDerivedData() {
     super.prepareDerivedData();
 
     this.complement.display = this.complement.value * 100;
-    this.timber.max = 10 + 10 * this.qualities.size + 5 * this.qualities.hull;
+    const { hull, size } = this._source.qualities;
+    this.timber.max += 10 * (this.qualities.size - size) + 5 * (this.qualities.hull - hull);
 
     this.tons = {};
     this.tons.max = Math.max(5, 10 * this.qualities.size);
@@ -143,25 +180,11 @@ export default class ShipActorModel extends HonorIntrigueSystemModel {
   }
 
   /** @inheritDoc */
-  async _preCreate(data, options, user) {
-    const allowed = await super._preCreate(data, options, user);
-    if (allowed === false) return false;
-
-    this.parent.updateSource({
-      tons: { value: Math.max(5, 10 * this.qualities.size) },
-    });
-    return true;
-  }
-
-  /** @inheritDoc */
-  async _preUpdate(changes, options, user) {
-    const allowed = await super._preUpdate(changes, options, user);
-    if (allowed === false) return false;
-
-    if (foundry.utils.hasProperty(changes, 'system.complement.value')) {
-      changes.system.complement.value /= 100;
+  storedValue(path) {
+    if (path === 'system.timber.max') {
+      const { hull, size } = this._source.qualities;
+      return 10 + 10 * size + 5 * hull;
     }
-
-    return true;
+    return super.storedValue(path);
   }
 }

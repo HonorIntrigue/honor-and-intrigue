@@ -11,9 +11,13 @@
             {{#if (ne actorType 'pawn')}}
               <p>/</p>
               {{#if this.system.isLifebloodMightDerived}}
-                <p class='resource-value-label'>{{this.system.lifeblood.max}}</p>
+                <p class='resource-value-label'>
+                  {{this.system.lifeblood.max}}
+                  {{~> 'systems/honor-and-intrigue/templates/sheets/actor/partials/effect-impact.hbs' path='system.lifeblood.max'}}
+                </p>
               {{else}}
                 {{formInput systemFields.lifeblood.fields.max value=source.system.lifeblood.max type='number'}}
+                {{~> 'systems/honor-and-intrigue/templates/sheets/actor/partials/effect-impact.hbs' path='system.lifeblood.max'}}
               {{/if}}
             {{/if}}
           </div>
@@ -93,10 +97,13 @@
             <div class='arcane-power-value'>
               {{formInput systemFields.arcanePower.fields.value value=source.system.arcanePower.value max=system.arcanePower.max type='number'}}
               <p>/</p>
-              {{formInput systemFields.arcanePower.fields.adjustment value=system.arcanePower.sourceMax type='number'}}
+              {{formInput systemFields.arcanePower.fields.adjustment value=(storedValue document 'system.arcanePower.max') type='number'}}
             </div>
             <p class='characteristic-label'
-               data-tooltip='HONOR_INTRIGUE.Sheet.Hints.ArcanePower'>{{localize 'HONOR_INTRIGUE.Sheet.Labels.ArcanePower'}}</p>
+               data-tooltip='HONOR_INTRIGUE.Sheet.Hints.ArcanePower'>
+              {{localize 'HONOR_INTRIGUE.Sheet.Labels.ArcanePower'}}
+              {{~> 'systems/honor-and-intrigue/templates/sheets/actor/partials/effect-impact.hbs' path='system.arcanePower.max'}}
+            </p>
           </div>
         </div>
       {{/if}}
@@ -122,6 +129,9 @@
       {{formInput (@root.getValueField field_type field_name) value=(@root.getValueFieldValue field_type field_name) type='number'}}
     </div>
     <p class='characteristic-label'
-       data-tooltip='HONOR_INTRIGUE.Sheet.Hints.{{dotkey}}'>{{localize (concat "HONOR_INTRIGUE.Actor." dotkey)}}</p>
+       data-tooltip='HONOR_INTRIGUE.Sheet.Hints.{{dotkey}}'>
+      {{localize (concat "HONOR_INTRIGUE.Actor." dotkey)}}
+      {{~> 'systems/honor-and-intrigue/templates/sheets/actor/partials/effect-impact.hbs' path=(concat 'system.' dotkey)}}
+    </p>
   </div>
 {{~/inline}}

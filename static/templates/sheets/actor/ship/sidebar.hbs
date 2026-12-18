@@ -10,7 +10,10 @@
                         max=system.timber.max
                         min=(getValueFieldValue 'timber' 'min')}}
             <p>/</p>
-            <p class='resource-value-label'>{{system.timber.max}}</p>
+            <p class='resource-value-label'>
+              {{system.timber.max}}
+              {{~> 'systems/honor-and-intrigue/templates/sheets/actor/partials/effect-impact.hbs' path='system.timber.max'}}
+            </p>
           </div>
           <span class='resource-label'>{{localize 'HONOR_INTRIGUE.Actor.Sheet.Labels.Ship.Timber'}}</span>
         </div>
@@ -62,6 +65,7 @@
                   type='number'}}
     </div>
     <p class='characteristic-label'
-       data-tooltip='HONOR_INTRIGUE.Actor.ship.{{dotkey}}.hint'>{{localize (concat "HONOR_INTRIGUE.Actor.ship." dotkey ".label")}}</p>
+       data-tooltip='HONOR_INTRIGUE.Actor.ship.{{dotkey}}.hint'>{{localize (concat "HONOR_INTRIGUE.Actor.ship." dotkey ".label")}}
+      {{~> 'systems/honor-and-intrigue/templates/sheets/actor/partials/effect-impact.hbs' path=(concat 'system.' dotkey)}}</p>
   </div>
 {{~/inline}}
