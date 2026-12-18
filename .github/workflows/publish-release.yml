@@ -57,10 +57,11 @@ jobs:
       - name: Update release with files
         env:
           GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ steps.changelog.outputs.release-notes }}
         run: |
           gh release edit "${{ github.event.release.tag_name }}" \
             --title "${{ steps.get-version.outputs.version-without-v }}" \
-            --notes "${{ steps.changelog.outputs.release-notes }}"
+            --notes "$NOTES"
           gh release upload "${{ github.event.release.tag_name }}" \
             ./public/system.json \
             ./honor-and-intrigue.zip \

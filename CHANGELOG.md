@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-18
+
+### Changed
+
+- **Breaking**: Requires FoundryVTT v14 (verified 14.371); v13 users should remain on 0.2.0 (#53)
+
+### Added
+
+- Active Effect change phases, with a phase toggle on rules (#53)
+- Dice formula field for weapon damage, armor protection, and action formulas (#36)
+- Single-value fields can be displayed as token bars (#52)
+
+### Fixed
+
+- Active Effect impact display (#53)
+- Protection calculations
+- v14 deprecation warnings
+
 ## [0.2.0] - 2026-07-17
 
 ### Added
@@ -33,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial public release
 
+[1.0.0]: https://github.com/HonorIntrigue/honor-and-intrigue/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/HonorIntrigue/honor-and-intrigue/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/HonorIntrigue/honor-and-intrigue/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/HonorIntrigue/honor-and-intrigue/compare/v0.1.0...v0.1.1

@@ -153,7 +153,7 @@
   "readme": "README.md",
   "bugs": "https://github.com/HonorIntrigue/honor-and-intrigue/issues",
   "download": "https://github.com/HonorIntrigue/honor-and-intrigue/releases/download",
-  "manifest": "https://raw.githubusercontent.com/HonorIntrigue/honor-and-intrigue/releases/latest/download/system.json",
+  "manifest": "https://github.com/HonorIntrigue/honor-and-intrigue/releases/latest/download/system.json",
   "url": "https://github.com/HonorIntrigue/honor-and-intrigue",
   "version": "1.0.0"
 }

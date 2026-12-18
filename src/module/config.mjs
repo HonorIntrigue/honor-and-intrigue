@@ -28,7 +28,7 @@ _______________________________________________________________
     return `HONOR_INTRIGUE.Actor.Sheet.Labels.Advantage.${key}`;
   },
   defaultPartyId: 'xxDefaultPartyxx',
- // token bar max for single-value attributes whose field has no max, keyed by attribute path within system data
+  // token bar max for single-value attributes whose field has no max, keyed by attribute path within system data
   tokenBarMax: {
     advantage: 3,
   },
