@@ -51,17 +51,6 @@ export default class ShipActorModel extends HonorIntrigueSystemModel {
   }
 
   /** @inheritDoc */
-  async _preCreate(data, options, user) {
-    const allowed = await super._preCreate(data, options, user);
-    if (allowed === false) return false;
-
-    this.parent.updateSource({
-      tons: { value: Math.max(5, 10 * this.qualities.size) },
-    });
-    return true;
-  }
-
-  /** @inheritDoc */
   async _preUpdate(changes, options, user) {
     const allowed = await super._preUpdate(changes, options, user);
     if (allowed === false) return false;
@@ -95,7 +84,9 @@ export default class ShipActorModel extends HonorIntrigueSystemModel {
     this.tons.value = this.tons.reserved.value; // TODO add cargo weight
 
     this.tons.percentage = Math.round((this.tons.value / this.tons.max) * 100);
-    this.tons.reserved.percentage = Math.round((this.tons.reserved.value / this.tons.value) * 100);
+    this.tons.reserved.percentage = this.tons.value
+      ? Math.round((this.tons.reserved.value / this.tons.value) * 100)
+      : 0;
 
     if (this.tons.value > this.tons.max) {
       this.tons.overburdened = { limit: 12 * this.qualities.size };

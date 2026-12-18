@@ -89,15 +89,18 @@ export default class HonorIntrigueActorDirectory extends foundry.applications.si
   _getFolderContextOptions() {
     const options = super._getFolderContextOptions();
 
-    return options.map((opt) => ({
-      ...opt,
-      condition: (header) => {
-        const li = header.closest('.directory-item');
-        if (foundry.utils.hasProperty(li.dataset, 'party')) return false;
-        if (opt.condition instanceof Function) return opt.condition(header);
-        return opt.condition;
-      },
-    }));
+    return options.map(({ condition, ...opt }) => {
+      const visible = 'visible' in opt ? opt.visible : condition;
+      return {
+        ...opt,
+        visible: (header) => {
+          const li = header.closest('.directory-item');
+          if (foundry.utils.hasProperty(li.dataset, 'party')) return false;
+          if (visible instanceof Function) return visible(header);
+          return visible ?? true;
+        },
+      };
+    });
   }
 
   /** @inheritDoc */
