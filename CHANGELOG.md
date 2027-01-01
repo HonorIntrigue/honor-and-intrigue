@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2027-01-01
+
+### Added
+
+- Range increments for ranged weapons: attack rolls with the Ranged combat ability are modified by range band based on distance to the target (#41)
+- Might toggle in the damage roll dialog; creatures exclude Might from damage rolls by default (#54)
+
+### Changed
+
+- Creature Might is no longer subject to the standard quality cap (#54)
+
+### Fixed
+
+- Dragging items between a party sheet and its members moves the item instead of copying it (#37)
+
 ## [1.0.0] - 2026-12-18
 
 ### Changed
@@ -51,6 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial public release
 
+[1.1.0]: https://github.com/HonorIntrigue/honor-and-intrigue/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/HonorIntrigue/honor-and-intrigue/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/HonorIntrigue/honor-and-intrigue/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/HonorIntrigue/honor-and-intrigue/compare/v0.1.1...v0.1.2
