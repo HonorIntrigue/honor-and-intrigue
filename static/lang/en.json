@@ -333,6 +333,7 @@
         "DamageFormula": "Damage Formula",
         "Difficulty": "Difficulty",
         "Flat": "Flat Modifier",
+        "IncludeMight": "Include Might in the damage roll",
         "Modifiers": "Modifiers",
         "None": "None",
         "PenaltyDie": "Penalty Dice",

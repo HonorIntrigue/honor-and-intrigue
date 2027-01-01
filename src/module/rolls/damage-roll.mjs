@@ -7,9 +7,11 @@ export default class HonorIntrigueDamageRoll extends foundry.dice.Roll {
   static applyActorModifiers(options) {
     if (!options.actor) return;
 
-    if (options.data.rangeIncrement === 0) {
+    const { defaultMightDamage } = options.actor.system;
+    if (options.data.rangeIncrement === 0 && defaultMightDamage !== undefined) {
       options.modifiers.includeMightSelector = true;
       options.realMightValue = options.actor.system.qualities.might;
+      options.includeMight = defaultMightDamage;
     }
 
     // TODO apply penalties from active actor effects, such as Blade Throw
@@ -51,7 +53,7 @@ export default class HonorIntrigueDamageRoll extends foundry.dice.Roll {
       );
     }
 
-    if (result.modifiers.includeMightSelector) {
+    if (result.modifiers.includeMightSelector && result.includeMight) {
       roll.terms.push(
         new OperatorTerm({ operator: result.mightValue >= 0 ? '+' : '-' }),
         new NumericTerm({ number: Math.abs(result.mightValue) }),

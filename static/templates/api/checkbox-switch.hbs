@@ -1,4 +1,4 @@
-<label class='honor-intrigue toggle'>
-  <input type='checkbox' {{checked isChecked}}/>
+<label class='honor-intrigue toggle'{{#if tooltip}} data-tooltip='{{tooltip}}'{{/if}}>
+  <input type='checkbox' {{#if name}}name='{{name}}'{{/if}} {{checked isChecked}}/>
   <span class='widget'></span>
 </label>

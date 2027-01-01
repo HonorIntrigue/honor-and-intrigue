@@ -53,8 +53,13 @@
       }
 
       .modifiers-table-item-group {
+        align-items: center;
         display: flex;
         gap: 0.1rem;
+
+        & .honor-intrigue.toggle {
+          margin-right: 0.25rem;
+        }
 
         & input {
           text-align: center;

@@ -16,6 +16,8 @@
           <label>{{localize 'HONOR_INTRIGUE.Actor.qualities.might'}}</label>
 
           <div class='modifiers-table-item-group'>
+            {{> 'systems/honor-and-intrigue/templates/api/checkbox-switch.hbs' isChecked=includeMight name='includeMight'
+              tooltip='HONOR_INTRIGUE.Dialog.Roll.IncludeMight'}}
             {{numberInput mightValue name='mightValue'}}
             <button type='button' class='{{#if halfMight}}toggled{{/if}}' data-action='toggleHalfMight'>½</button>
           </div>

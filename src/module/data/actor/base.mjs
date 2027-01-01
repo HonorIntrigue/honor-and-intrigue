@@ -67,6 +67,14 @@ export default class BaseActorModel extends HonorIntrigueSystemModel {
     return 10;
   }
 
+  /**
+   * Flag that indicates if Might is added to this actor's damage rolls by default, driving the initial state of the
+   * damage dialog's Might toggle.
+   */
+  get defaultMightDamage() {
+    return true;
+  }
+
   /** @inheritDoc */
   get derivedInputs() {
     const inputs = { 'system.arcanePower.max': ['system.arcanePower.adjustment'] };
