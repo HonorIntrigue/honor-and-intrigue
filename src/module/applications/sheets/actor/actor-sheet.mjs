@@ -275,6 +275,18 @@ export default class HonorIntrigueActorSheet extends ItemCRUDMixin(
     ];
   }
 
+  /**
+   * @inheritDoc
+   * For party-related transfers, moves the item (deletes from source after creation) instead of copying.
+   */
+  async _onDropItem(event, item) {
+    if (!this._shouldMoveDroppedItem(item)) return super._onDropItem(event, item);
+
+    const result = await super._onDropItem(event, item);
+    if (result) await item.delete();
+    return result;
+  }
+
   /** @inheritDoc */
   async _onFirstRender(context, options) {
     await super._onFirstRender(context, options);
@@ -574,6 +586,38 @@ export default class HonorIntrigueActorSheet extends ItemCRUDMixin(
     }
 
     return tabs;
+  }
+
+  /**
+   * Determine whether dropping an item on this sheet should move it from its source actor rather than copy it.
+   * Party-related transfers move items between the party stash and its members.
+   * @param {HonorIntrigueItem} item The dropped item.
+   * @returns {boolean} True if the item should be moved (deleted from its source after creation here).
+   */
+  _shouldMoveDroppedItem(item) {
+    const sourceActor = item.parent;
+    const targetActor = this.actor;
+
+    // Same-actor drops are handled by the default sort behavior
+    if (!sourceActor || sourceActor === targetActor) return false;
+
+    const sourceParty = sourceActor.system?.party;
+    const targetParty = targetActor.system?.party;
+
+    // Dropping onto a party sheet: move if the source is a member of this party
+    if (targetActor.type === 'party') {
+      return targetActor.system?.members?.has(sourceActor.uuid) ?? false;
+    }
+
+    // Dropping onto a party member's sheet
+    if (targetParty) {
+      // From the party stash
+      if (sourceActor.type === 'party' && sourceActor === targetParty.parent) return true;
+      // From another member of the same party
+      if (sourceParty === targetParty) return true;
+    }
+
+    return false;
   }
 
   /**
