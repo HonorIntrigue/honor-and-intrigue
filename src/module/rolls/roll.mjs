@@ -1,5 +1,6 @@
 import { systemID } from '../constants.mjs';
 import { HonorIntrigueActiveEffect } from '../documents/_module.mjs';
+import { determineRangeBand } from '../utils/rollUtils.mjs';
 
 const { Die, NumericTerm, OperatorTerm } = foundry.dice.terms;
 
@@ -34,6 +35,45 @@ export default class HonorIntrigueRoll extends foundry.dice.Roll {
     }
 
     if (actor.system.applyRollModifiers instanceof Function) actor.system.applyRollModifiers(options);
+  }
+
+  /**
+   * Modify the roll options based on range increment modifiers for ranged weapons.
+   * Called after the roll dialog so the user's final combat ability choice is respected.
+   * @param {Object} options The roll options.
+   * @param {Object} modifiers The final modifiers from the roll dialog.
+   */
+  static async applyRangeModifiers(options, modifiers) {
+    // Clear any stale range modifier from a previous calculation.
+    if (options.system?.statusModifiers?.range) delete options.system.statusModifiers.range;
+
+    if (options.type !== 'maneuver') return;
+    if (!options.system?.relatedItemUuid) return;
+    // Only apply range modifiers when the attack uses the Ranged combat ability,
+    // so combo weapons (e.g. a throwable spear) don't get penalties on melee attacks.
+    if (modifiers?.combatAbility !== hi.CONFIG.combatAbilities.ranged.rollKey) return;
+
+    const item = await fromUuid(options.system.relatedItemUuid);
+    if (item?.type !== 'weapon' || !item.system.rangeIncrement) return;
+
+    const target = game.user.targets.first();
+    if (!target) return;
+
+    const attackerToken = options.actor?.getActiveTokens()?.at(0);
+    if (!attackerToken) return;
+
+    const { distance } = canvas.grid.measurePath([attackerToken.center, target.center]);
+    const rangeBandKey = determineRangeBand(distance, item.system.rangeIncrement);
+    if (!rangeBandKey) return;
+
+    const rangeBand = hi.CONFIG.rangeBands[rangeBandKey];
+    if (rangeBand.modifier === 0) return;
+
+    options.system.statusModifiers ??= {};
+    options.system.statusModifiers.range = {
+      label: game.i18n.format('HONOR_INTRIGUE.Chat.Result.RangeSuffix', { band: game.i18n.localize(rangeBand.label) }),
+      value: rangeBand.modifier,
+    };
   }
 
   /**
@@ -101,6 +141,10 @@ export default class HonorIntrigueRoll extends foundry.dice.Roll {
     if (!result) return false;
 
     const { rollMode, modifiers } = result;
+
+    // Range modifiers depend on the combat ability chosen in the dialog.
+    await this.applyRangeModifiers(options, modifiers);
+
     const baseTerm = new Die({ number: 2, faces: this.dieSize });
 
     if (modifiers.bonuses > 0) {

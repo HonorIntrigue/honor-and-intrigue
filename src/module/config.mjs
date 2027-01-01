@@ -119,6 +119,16 @@ HONOR_INTRIGUE.difficulties = {
 };
 preLocalize('difficulties', { key: 'label' });
 
+HONOR_INTRIGUE.rangeBands = {
+  pointBlank: { label: 'HONOR_INTRIGUE.RANGE_BAND.pointBlank', modifier: 1 },
+  short: { label: 'HONOR_INTRIGUE.RANGE_BAND.short', modifier: 0 },
+  medium: { label: 'HONOR_INTRIGUE.RANGE_BAND.medium', modifier: -1 },
+  long: { label: 'HONOR_INTRIGUE.RANGE_BAND.long', modifier: -2 },
+  distant: { label: 'HONOR_INTRIGUE.RANGE_BAND.distant', modifier: -4 },
+  extreme: { label: 'HONOR_INTRIGUE.RANGE_BAND.extreme', modifier: -6 },
+};
+preLocalize('rangeBands', { key: 'label' });
+
 HONOR_INTRIGUE.statusEffects = [
   {
     id: 'at-a-loss',

@@ -1,6 +1,35 @@
 import { systemID } from '../constants.mjs';
 
 /**
+ * Determine the range band key for a ranged attack.
+ * @param {Number} distance The distance to the target in feet.
+ * @param {Number} rangeIncrement The weapon's range increment in feet.
+ * @returns {String|undefined} The range band key from `hi.CONFIG.rangeBands`, or undefined if rangeIncrement is not a positive number.
+ */
+export function determineRangeBand(distance, rangeIncrement) {
+  if (!Number.isFinite(rangeIncrement) || rangeIncrement <= 0) return undefined;
+
+  // Point blank: less than half a range increment
+  if (distance < rangeIncrement / 2) return 'pointBlank';
+
+  // Count how many full range increments the distance spans (1 = short, 2 = medium, etc.)
+  const increments = Math.ceil(distance / rangeIncrement);
+
+  switch (increments) {
+    case 1:
+      return 'short';
+    case 2:
+      return 'medium';
+    case 3:
+      return 'long';
+    case 4:
+      return 'distant';
+    default:
+      return 'extreme';
+  }
+}
+
+/**
  * @typedef {Object} ManeuverOutcome
  * @property {Number} difference The difference between the maneuver total and the target DC.
  * @property {String<ROLL_OUTCOME.key>} result The outcome result key, taken from the `ROLL_OUTCOME` enum.

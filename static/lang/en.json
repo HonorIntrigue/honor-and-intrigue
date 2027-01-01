@@ -43,6 +43,14 @@
     "KEYBINDING": {
       "OpenPartySheet": "Open Party Sheet"
     },
+    "RANGE_BAND": {
+      "pointBlank": "Point Blank",
+      "short": "Short",
+      "medium": "Medium",
+      "long": "Long",
+      "distant": "Distant",
+      "extreme": "Extreme"
+    },
     "ROLL_OUTCOME": {
       "CritSuccess": "Mighty Success",
       "Success": "Success",
@@ -279,6 +287,7 @@
           "reaction": "Used the {maneuver} Reaction Maneuver",
           "yield": "Yielded Advantage"
         },
+        "RangeSuffix": "{band} Range",
         "Target": "Target: {name}"
       },
       "Roll": {
